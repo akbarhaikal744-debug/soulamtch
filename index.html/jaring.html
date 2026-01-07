@@ -1,0 +1,1321 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SoulMatch — Tes Kecocokan</title>
+  <style>
+    :root{
+      --bg1:#fff7fb;
+      --bg2:#f2fbff;
+      --card:#ffffffcc;
+      --ink:#17202a;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --accent:#ff4d8d;
+      --accent2:#5b9dff;
+      --good:#16a34a;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --shadow: 0 18px 40px rgba(23,32,42,.08);
+      --radius: 22px;
+    }
+    [data-theme="dark"]{
+      --bg1:#0b1220;
+      --bg2:#0c1a2a;
+      --card:#0f2138cc;
+      --ink:#eaf2ff;
+      --muted:#a6b2c4;
+      --line:#20344f;
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--ink);
+      background:
+        radial-gradient(900px 600px at 20% 10%, rgba(255,77,141,.18), transparent 55%),
+        radial-gradient(900px 600px at 80% 20%, rgba(91,157,255,.18), transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+    }
+    .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+    .topbar{
+      display:flex;gap:12px;align-items:center;justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: conic-gradient(from 220deg, var(--accent), #ffb3d1, var(--accent2), #bde7ff, var(--accent));
+      box-shadow: var(--shadow);
+      position:relative;
+    }
+    .logo::after{
+      content:"✦";
+      position:absolute;inset:0;
+      display:grid;place-items:center;
+      color:white;font-weight:800;
+      text-shadow: 0 6px 16px rgba(0,0,0,.22);
+      font-size:18px;
+    }
+    .brand h1{margin:0;font-size:18px;line-height:1.1}
+    .brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+
+    .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.55);
+      color:var(--ink);
+      padding:10px 12px;border-radius:14px;
+      cursor:pointer;
+      box-shadow: 0 10px 22px rgba(0,0,0,.06);
+      transition: transform .08s ease, background .2s ease, border .2s ease;
+      user-select:none;
+      font-weight:650;
+      font-size:13px;
+    }
+    [data-theme="dark"] .btn{background:rgba(255,255,255,.06)}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.primary{
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color:white;
+    }
+    .btn.ghost{
+      background:transparent;
+      box-shadow:none;
+    }
+    .pill{
+      font-size:12px;color:var(--muted);
+      border:1px dashed var(--line);
+      padding:8px 10px;border-radius:999px;
+      background:rgba(255,255,255,.4);
+    }
+    [data-theme="dark"] .pill{background:rgba(255,255,255,.06)}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:16px;
+    }
+    @media (max-width: 900px){
+      .grid{grid-template-columns:1fr}
+      .actions{justify-content:flex-start}
+    }
+
+    .card{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card-h{
+      padding:16px 16px 10px;
+      border-bottom:1px solid var(--line);
+      display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+    }
+    .title{
+      display:flex;flex-direction:column;gap:6px;
+    }
+    .title h2{margin:0;font-size:16px}
+    .title .sub{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:8px 10px;border-radius:999px;
+      background: rgba(255,77,141,.12);
+      border:1px solid rgba(255,77,141,.25);
+      font-size:12px;font-weight:750;color:var(--ink);
+      white-space:nowrap;
+    }
+    [data-theme="dark"] .badge{
+      background: rgba(255,77,141,.14);
+      border-color: rgba(255,77,141,.28);
+    }
+
+    .progress{
+      padding:12px 16px 14px;
+      display:flex;flex-direction:column;gap:10px;
+    }
+    .bar{
+      height:10px;border-radius:999px;
+      background: rgba(107,114,128,.18);
+      overflow:hidden;
+      border:1px solid var(--line);
+    }
+    .fill{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width .25s ease;
+    }
+    .meta{
+      display:flex;justify-content:space-between;gap:10px;
+      color:var(--muted);font-size:12px;
+    }
+
+    .body{padding:16px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .field{
+      display:flex;flex-direction:column;gap:6px;flex:1;min-width:190px;
+    }
+    label{font-size:12px;color:var(--muted);font-weight:700}
+    input, select, textarea{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.6);
+      color: var(--ink);
+      padding:10px 12px;border-radius:14px;
+      outline:none;
+      font-size:13px;
+    }
+    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea{
+      background: rgba(255,255,255,.06);
+    }
+    textarea{min-height:70px;resize:vertical}
+
+    .mode{
+      display:flex;gap:8px;flex-wrap:wrap;align-items:center
+    }
+    .seg{
+      display:flex;gap:6px;background:rgba(255,255,255,.35);
+      border:1px solid var(--line);
+      padding:6px;border-radius:999px;
+    }
+    [data-theme="dark"] .seg{background:rgba(255,255,255,.06)}
+    .seg button{
+      border:0;background:transparent;color:var(--muted);
+      padding:8px 10px;border-radius:999px;cursor:pointer;font-weight:800;font-size:12px;
+    }
+    .seg button.active{
+      background: linear-gradient(135deg, rgba(255,77,141,.22), rgba(91,157,255,.22));
+      color: var(--ink);
+      border:1px solid var(--line);
+    }
+
+    .qbox{padding:14px 16px;border-top:1px solid var(--line)}
+    .qhead{
+      display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+      margin-bottom:10px;
+    }
+    .qhead h3{margin:0;font-size:15px}
+    .chip{
+      font-size:11px;font-weight:800;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      background: rgba(255,255,255,.35);
+      white-space:nowrap;
+    }
+    [data-theme="dark"] .chip{background:rgba(255,255,255,.06)}
+
+    .opt{
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap:8px;
+    }
+    @media (max-width: 720px){
+      .opt{grid-template-columns: 1fr}
+    }
+    .opt button{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.55);
+      color: var(--ink);
+      padding:10px 10px;border-radius:14px;
+      cursor:pointer;
+      font-weight:750;
+      font-size:12px;
+      transition: transform .08s ease, border .2s ease, background .2s ease;
+      text-align:center;
+    }
+    [data-theme="dark"] .opt button{background: rgba(255,255,255,.06)}
+    .opt button:hover{transform:translateY(-1px)}
+    .opt button.selected{
+      background: linear-gradient(135deg, rgba(255,77,141,.25), rgba(91,157,255,.25));
+      border-color: rgba(255,77,141,.35);
+    }
+
+    .nav{
+      padding:14px 16px;
+      border-top:1px solid var(--line);
+      display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      align-items:center;
+    }
+    .nav .left, .nav .right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .hint{color:var(--muted);font-size:12px}
+    .mini{
+      font-size:12px;color:var(--muted);
+      display:flex;gap:8px;align-items:center;flex-wrap:wrap
+    }
+
+    .side{padding:16px}
+    .kpi{
+      display:grid;grid-template-columns:1fr 1fr;
+      gap:10px;margin-bottom:12px;
+    }
+    .kpi .box{
+      padding:12px;border-radius:18px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.35);
+    }
+    [data-theme="dark"] .kpi .box{background: rgba(255,255,255,.06)}
+    .kpi .n{font-size:18px;font-weight:900;margin:0}
+    .kpi .t{font-size:12px;color:var(--muted);margin:4px 0 0}
+    .section{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}
+    .section h4{margin:0 0 8px;font-size:13px}
+    .list{
+      display:flex;flex-direction:column;gap:8px;
+      max-height:290px;overflow:auto;padding-right:4px;
+    }
+    .item{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.35);
+      border-radius:16px;padding:10px;
+    }
+    [data-theme="dark"] .item{background: rgba(255,255,255,.06)}
+    .item .a{display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .item .a b{font-size:12px}
+    .item .a span{font-size:11px;color:var(--muted)}
+    .item .b{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.35}
+    .hr{height:1px;background:var(--line);margin:10px 0}
+
+    .result{
+      padding:16px;
+      display:none;
+    }
+    .result.show{display:block}
+    .score{
+      display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px;
+    }
+    .ring{
+      width:72px;height:72px;border-radius:20px;
+      display:grid;place-items:center;
+      background: linear-gradient(135deg, rgba(255,77,141,.20), rgba(91,157,255,.20));
+      border:1px solid var(--line);
+      font-weight:950;font-size:18px;
+    }
+    .result h3{margin:0;font-size:16px}
+    .result p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+    .bars{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+    .barrow{display:grid;grid-template-columns: 120px 1fr 44px;gap:10px;align-items:center}
+    .barrow .lbl{font-size:12px;color:var(--muted);font-weight:800}
+    .barrow .pct{font-size:12px;color:var(--muted);text-align:right}
+    .barrow .track{
+      height:10px;border-radius:999px;overflow:hidden;
+      border:1px solid var(--line);
+      background: rgba(107,114,128,.18);
+    }
+    .barrow .trkfill{
+      height:100%;width:0%;
+      border-radius:999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width .35s ease;
+    }
+
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+      background: rgba(23,32,42,.92);
+      color:white;
+      padding:10px 12px;border-radius:14px;
+      font-size:12px;
+      opacity:0;pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+      z-index:9999;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>SoulMatch</h1>
+          <p>Tes kepribadian & kecocokan yang lebih “niat” (bukan template kosong).</p>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="pill" id="saveHint">Tersimpan otomatis</span>
+        <button class="btn" id="btnTheme" type="button">Dark Mode</button>
+        <button class="btn ghost" id="btnResetAll" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- MAIN -->
+      <div class="card" id="mainCard">
+        <div class="card-h">
+          <div class="title">
+            <h2 id="stepTitle">Mulai</h2>
+            <p class="sub" id="stepSub">Isi identitas singkat, lalu jawab pertanyaan satu per satu. Tidak ada jawaban benar/salah.</p>
+            <div class="mode">
+              <div class="seg" role="tablist" aria-label="Mode Tes">
+                <button type="button" class="active" id="modeSolo">Satu Orang</button>
+                <button type="button" id="modeDuo">Dua Orang</button>
+              </div>
+              <span class="badge" id="modeBadge">Mode: Profil</span>
+            </div>
+          </div>
+          <span class="badge" id="cuteBadge">✨ UI Cute Mode</span>
+        </div>
+
+        <div class="progress">
+          <div class="bar"><div class="fill" id="fill"></div></div>
+          <div class="meta">
+            <span id="metaLeft">0/24 terjawab</span>
+            <span id="metaRight">Kategori: —</span>
+          </div>
+        </div>
+
+        <div class="body" id="setup">
+          <div class="row">
+            <div class="field">
+              <label>Nama (opsional)</label>
+              <input id="nameA" placeholder="Contoh: Haikal" />
+            </div>
+            <div class="field">
+              <label>Gaya hubungan yang kamu cari</label>
+              <select id="goalA">
+                <option value="serius">Serius (jangka panjang)</option>
+                <option value="slow">Slow burn (jalanin dulu)</option>
+                <option value="temen">Temenan dulu</option>
+                <option value="ngalir">Ngalir aja</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row" id="duoFields" style="display:none;margin-top:10px">
+            <div class="field">
+              <label>Nama Orang ke-2 (opsional)</label>
+              <input id="nameB" placeholder="Nama pasangan/gebetan" />
+            </div>
+            <div class="field">
+              <label>Masukkan Kode Orang ke-2</label>
+              <input id="codeB" placeholder="Tempel kode dari teman (opsional)" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <div class="field" style="flex:2">
+              <label>Catatan (opsional)</label>
+              <textarea id="noteA" placeholder="Misal: aku gampang overthinking, butuh pasangan yang komunikatif..."></textarea>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <button class="btn primary" id="btnStart" type="button">Mulai Tes</button>
+            <button class="btn" id="btnRandomize" type="button">Acak Urutan Pertanyaan</button>
+          </div>
+
+          <div class="hr"></div>
+          <p class="sub" style="margin:0">
+            Tips: Jawab spontan. Kalau ragu, pilih yang paling sering kamu lakukan, bukan yang “ideal”.
+          </p>
+        </div>
+
+        <div class="qbox" id="quiz" style="display:none">
+          <div class="qhead">
+            <h3 id="qText">Pertanyaan</h3>
+            <span class="chip" id="qChip">Kategori</span>
+          </div>
+          <div class="opt" id="opts"></div>
+        </div>
+
+        <div class="nav" id="nav" style="display:none">
+          <div class="left">
+            <button class="btn" id="btnPrev" type="button">Sebelumnya</button>
+            <button class="btn" id="btnSkip" type="button">Lewati</button>
+            <span class="hint" id="navHint">Pilih salah satu jawaban untuk lanjut.</span>
+          </div>
+          <div class="right">
+            <span class="mini"><b id="qIndex">1</b>/<span id="qTotal">24</span></span>
+            <button class="btn primary" id="btnNext" type="button">Lanjut</button>
+          </div>
+        </div>
+
+        <div class="result" id="result">
+          <div class="score">
+            <div class="ring" id="scoreRing">—</div>
+            <div>
+              <h3 id="resultTitle">Hasil</h3>
+              <p id="resultDesc">Ringkasan hasil akan tampil di sini.</p>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <button class="btn primary" id="btnCopySummary" type="button">Copy Ringkasan</button>
+            <button class="btn" id="btnCopyCode" type="button">Copy Kode Hasil</button>
+            <button class="btn" id="btnSaveToHistory" type="button">Simpan ke Riwayat</button>
+            <button class="btn" id="btnRestart" type="button">Ulang Tes</button>
+          </div>
+
+          <div class="bars" id="bars"></div>
+
+          <div class="section">
+            <h4>Saran Praktis</h4>
+            <p class="sub" id="advice" style="margin:0"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDE -->
+      <div class="card">
+        <div class="side">
+          <div class="kpi">
+            <div class="box">
+              <p class="n" id="kAnswered">0</p>
+              <p class="t">Terjawab</p>
+            </div>
+            <div class="box">
+              <p class="n" id="kStreak">0</p>
+              <p class="t">Streak (jawab beruntun)</p>
+            </div>
+          </div>
+
+          <div class="section">
+            <h4>Fitur Cepat</h4>
+            <div class="row">
+              <button class="btn" id="btnExportJSON" type="button">Export JSON</button>
+              <button class="btn" id="btnImportCode" type="button">Import Kode</button>
+            </div>
+            <p class="sub" style="margin:10px 0 0">
+              “Kode Hasil” bisa kamu kirim ke teman. Mereka tempel ke Mode Dua Orang untuk cek kecocokan.
+            </p>
+          </div>
+
+          <div class="section">
+            <h4>Riwayat</h4>
+            <div class="list" id="historyList"></div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn" id="btnClearHistory" type="button">Hapus Riwayat</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Tersalin</div>
+
+  <script>
+    // =========================
+    // Data: pertanyaan + kategori
+    // Skala jawaban: 1..5 (Tidak banget .. Iya banget)
+    // =========================
+    const SCALE = [
+      {v:1, t:"Tidak banget"},
+      {v:2, t:"Cenderung tidak"},
+      {v:3, t:"Netral"},
+      {v:4, t:"Cenderung iya"},
+      {v:5, t:"Iya banget"},
+    ];
+
+    // Kategori (6): COMM, TRUST, LIFE, EMO, FUN, BOUND
+    const CATS = {
+      COMM: {name:"Komunikasi", emoji:"💬"},
+      TRUST:{name:"Kepercayaan", emoji:"🛡️"},
+      LIFE: {name:"Gaya Hidup", emoji:"🌿"},
+      EMO:  {name:"Emosi", emoji:"🫶"},
+      FUN:  {name:"Romansa & Fun", emoji:"🎀"},
+      BOUND:{name:"Batasan", emoji:"🧩"},
+    };
+
+    const QUESTIONS_BASE = [
+      // Komunikasi
+      {cat:"COMM", text:"Kalau ada masalah, kamu lebih memilih ngobrol sampai jelas daripada menghilang (silent)."},
+      {cat:"COMM", text:"Kamu nyaman mengungkapkan kebutuhanmu (misal: butuh waktu sendiri, butuh perhatian)."},
+      {cat:"COMM", text:"Kamu bisa minta maaf tanpa merasa ‘kalah’."},
+      {cat:"COMM", text:"Kamu terbiasa klarifikasi sebelum menuduh (misal: tanya dulu, bukan langsung asumsi)."},
+      // Kepercayaan
+      {cat:"TRUST", text:"Kamu merasa kepercayaan itu dibangun lewat konsistensi, bukan kata-kata manis."},
+      {cat:"TRUST", text:"Kamu tidak suka ‘tes’ pasangan (misal: sengaja bikin cemburu) untuk melihat reaksi."},
+      {cat:"TRUST", text:"Kamu bisa memberi ruang tanpa curiga berlebihan."},
+      {cat:"TRUST", text:"Kamu jujur soal hal penting (masa lalu, kebiasaan, batasan), walau itu tidak nyaman."},
+      // Gaya hidup
+      {cat:"LIFE", text:"Kamu punya rutinitas yang cukup rapi (tidur, kerja, waktu luang) dan berusaha konsisten."},
+      {cat:"LIFE", text:"Kamu bisa kompromi soal gaya hidup (misal: nongkrong, olahraga, waktu main HP)."},
+      {cat:"LIFE", text:"Kamu lebih suka pasangan yang punya tujuan hidup, walau sederhana."},
+      {cat:"LIFE", text:"Kamu nyaman dengan rencana keuangan dasar (prioritas kebutuhan, nabung, tidak impulsif)."},
+      // Emosi
+      {cat:"EMO", text:"Saat emosi naik, kamu bisa menahan diri untuk tidak menyakiti dengan kata-kata."},
+      {cat:"EMO", text:"Kamu mampu menerima kritik tanpa langsung defensif."},
+      {cat:"EMO", text:"Kamu bisa menunjukkan afeksi (perhatian kecil) tanpa merasa ‘cringe’."},
+      {cat:"EMO", text:"Kamu mampu membedakan masalah kecil vs masalah besar (tidak membesar-besarkan)."},
+      // Romansa & Fun
+      {cat:"FUN", text:"Kamu menikmati quality time sederhana (jalan, makan, ngobrol) tanpa harus mewah."},
+      {cat:"FUN", text:"Kamu suka hal-hal kecil yang romantis (misal: pesan singkat, surprise kecil)."},
+      {cat:"FUN", text:"Kamu bisa ketawa bareng dan tidak terlalu kaku soal ‘image’."},
+      {cat:"FUN", text:"Kamu nyaman membangun hubungan pelan-pelan, tidak buru-buru tapi jelas."},
+      // Batasan
+      {cat:"BOUND", text:"Kamu menghargai privasi (tidak memaksa akses chat/akun) kecuali ada kesepakatan."},
+      {cat:"BOUND", text:"Kamu berani bilang ‘tidak’ jika sesuatu melewati batasmu."},
+      {cat:"BOUND", text:"Kamu tidak mudah mengontrol pasangan (melarang ini itu) tanpa alasan jelas."},
+      {cat:"BOUND", text:"Kamu bisa membuat aturan bersama (misal: cara berantem yang sehat, waktu balas chat)."},
+    ];
+
+    // =========================
+    // State
+    // =========================
+    const state = {
+      theme: "light",
+      mode: "solo", // solo | duo
+      started: false,
+      qOrder: [],
+      idx: 0,
+      answersA: {}, // qIndex -> 1..5
+      answersB: {}, // for duo import or manual later
+      streak: 0,
+      nameA: "",
+      nameB: "",
+      goalA: "serius",
+      noteA: "",
+    };
+
+    const els = {
+      btnTheme: document.getElementById("btnTheme"),
+      btnResetAll: document.getElementById("btnResetAll"),
+      modeSolo: document.getElementById("modeSolo"),
+      modeDuo: document.getElementById("modeDuo"),
+      modeBadge: document.getElementById("modeBadge"),
+      duoFields: document.getElementById("duoFields"),
+      nameA: document.getElementById("nameA"),
+      nameB: document.getElementById("nameB"),
+      goalA: document.getElementById("goalA"),
+      noteA: document.getElementById("noteA"),
+      codeB: document.getElementById("codeB"),
+      btnStart: document.getElementById("btnStart"),
+      btnRandomize: document.getElementById("btnRandomize"),
+      setup: document.getElementById("setup"),
+      quiz: document.getElementById("quiz"),
+      nav: document.getElementById("nav"),
+      qText: document.getElementById("qText"),
+      qChip: document.getElementById("qChip"),
+      opts: document.getElementById("opts"),
+      btnPrev: document.getElementById("btnPrev"),
+      btnSkip: document.getElementById("btnSkip"),
+      btnNext: document.getElementById("btnNext"),
+      qIndex: document.getElementById("qIndex"),
+      qTotal: document.getElementById("qTotal"),
+      fill: document.getElementById("fill"),
+      metaLeft: document.getElementById("metaLeft"),
+      metaRight: document.getElementById("metaRight"),
+      kAnswered: document.getElementById("kAnswered"),
+      kStreak: document.getElementById("kStreak"),
+      stepTitle: document.getElementById("stepTitle"),
+      stepSub: document.getElementById("stepSub"),
+      result: document.getElementById("result"),
+      scoreRing: document.getElementById("scoreRing"),
+      resultTitle: document.getElementById("resultTitle"),
+      resultDesc: document.getElementById("resultDesc"),
+      bars: document.getElementById("bars"),
+      advice: document.getElementById("advice"),
+      btnCopySummary: document.getElementById("btnCopySummary"),
+      btnCopyCode: document.getElementById("btnCopyCode"),
+      btnSaveToHistory: document.getElementById("btnSaveToHistory"),
+      btnRestart: document.getElementById("btnRestart"),
+      historyList: document.getElementById("historyList"),
+      btnClearHistory: document.getElementById("btnClearHistory"),
+      btnExportJSON: document.getElementById("btnExportJSON"),
+      btnImportCode: document.getElementById("btnImportCode"),
+      toast: document.getElementById("toast"),
+      navHint: document.getElementById("navHint"),
+    };
+
+    // =========================
+    // Utils
+    // =========================
+    function toast(msg="Tersalin"){
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      setTimeout(()=>els.toast.classList.remove("show"), 1100);
+    }
+
+    function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    function toBase64(obj){
+      const json = JSON.stringify(obj);
+      // btoa handles latin1; we use encodeURIComponent trick for unicode safety
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+    function fromBase64(str){
+      const json = decodeURIComponent(escape(atob(str)));
+      return JSON.parse(json);
+    }
+
+    function safeCopy(text){
+      return navigator.clipboard?.writeText(text).then(()=>toast("Disalin")).catch(()=>{
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        toast("Disalin");
+      });
+    }
+
+    // =========================
+    // Persistence
+    // =========================
+    const KEY = "soulmatch_v2_state";
+    const HKEY = "soulmatch_v2_history";
+
+    function save(){
+      const payload = {
+        theme: state.theme,
+        mode: state.mode,
+        started: state.started,
+        qOrder: state.qOrder,
+        idx: state.idx,
+        answersA: state.answersA,
+        streak: state.streak,
+        nameA: state.nameA,
+        nameB: state.nameB,
+        goalA: state.goalA,
+        noteA: state.noteA,
+      };
+      localStorage.setItem(KEY, JSON.stringify(payload));
+    }
+    function load(){
+      try{
+        const raw = localStorage.getItem(KEY);
+        if(!raw) return;
+        const p = JSON.parse(raw);
+        Object.assign(state, p);
+      }catch(e){}
+    }
+
+    function getHistory(){
+      try{
+        return JSON.parse(localStorage.getItem(HKEY) || "[]");
+      }catch(e){ return []; }
+    }
+    function setHistory(items){
+      localStorage.setItem(HKEY, JSON.stringify(items.slice(0, 30)));
+    }
+
+    // =========================
+    // Scoring
+    // =========================
+    function computeCatScores(answers, qOrder){
+      // return per cat: 0..100
+      const sums = {};
+      const counts = {};
+      Object.keys(CATS).forEach(k=>{ sums[k]=0; counts[k]=0; });
+
+      qOrder.forEach((qIdx, pos)=>{
+        const q = QUESTIONS_BASE[qIdx];
+        const a = answers[pos]; // answers keyed by position (current ordering)
+        if(a){
+          sums[q.cat] += a;
+          counts[q.cat] += 1;
+        }
+      });
+
+      const out = {};
+      Object.keys(CATS).forEach(k=>{
+        if(counts[k] === 0) out[k] = 0;
+        else out[k] = Math.round(((sums[k]/counts[k]) / 5) * 100);
+      });
+      return out;
+    }
+
+    function avgScore(catScores){
+      const vals = Object.values(catScores);
+      const nonzero = vals.filter(v=>v>0);
+      const base = nonzero.length ? (nonzero.reduce((a,b)=>a+b,0)/nonzero.length) : 0;
+      return Math.round(base);
+    }
+
+    function profileLabel(score){
+      if(score >= 80) return {title:"Golden Match Energy", tone:"Sangat siap untuk hubungan sehat. Kamu kuat di pola komunikasi & batasan."};
+      if(score >= 65) return {title:"Stable & Sweet", tone:"Fondasinya sudah bagus. Tinggal konsistensi dan belajar kompak saat konflik."};
+      if(score >= 50) return {title:"Masih Bisa Diperbaiki", tone:"Ada potensi, tapi beberapa pola perlu dirapikan agar tidak jadi toxic."};
+      return {title:"Butuh Upgrade Kebiasaan", tone:"Bukan berarti buruk, tapi kamu butuh strategi komunikasi & regulasi emosi yang lebih jelas."};
+    }
+
+    function compatibility(aCats, bCats){
+      // average absolute diff per cat -> convert to 0..100
+      const ks = Object.keys(CATS);
+      let sumDiff = 0;
+      let used = 0;
+      ks.forEach(k=>{
+        const av = aCats[k], bv = bCats[k];
+        if(av>0 && bv>0){
+          sumDiff += Math.abs(av - bv);
+          used += 1;
+        }
+      });
+      if(used === 0) return 0;
+      const avgDiff = sumDiff / used; // 0..100
+      const score = Math.round(100 - avgDiff); // higher is better
+      return clamp(score, 0, 100);
+    }
+
+    function adviceFromCats(catScores){
+      // find lowest category with answered
+      const entries = Object.entries(catScores).filter(([,v])=>v>0);
+      if(!entries.length) return "Jawab minimal beberapa pertanyaan untuk dapat saran.";
+      entries.sort((a,b)=>a[1]-b[1]);
+      const [lowKey, lowVal] = entries[0];
+      const catName = CATS[lowKey].name;
+
+      const bank = {
+        COMM: [
+          "Latih satu kebiasaan: klarifikasi dulu sebelum asumsi. Gunakan kalimat “Aku merasa… aku butuh…” bukan “Kamu selalu…”.",
+          "Buat aturan berantem: tidak silent treatment, stop 20 menit kalau panas, lalu lanjut ngobrol."
+        ],
+        TRUST: [
+          "Bangun trust lewat konsistensi kecil: tepat janji, update singkat, dan jujur soal hal penting.",
+          "Hindari ‘tes’ pasangan. Kalau butuh kepastian, minta dengan jelas."
+        ],
+        LIFE: [
+          "Cari titik temu gaya hidup: jadwal ketemu, prioritas kerja, dan batas penggunaan HP saat quality time.",
+          "Buat rencana keuangan sederhana: 3 pos (kebutuhan, tabungan, senang-senang)."
+        ],
+        EMO: [
+          "Pakai teknik ‘pause’: berhenti 10 detik sebelum membalas saat emosi naik.",
+          "Bedakan masalah inti vs pemicu kecil. Fokus ke inti agar tidak melebar."
+        ],
+        FUN: [
+          "Jadwalkan quality time ringan: 1 jam ngobrol tanpa distraksi seminggu sekali sudah cukup.",
+          "Buat ‘ritual kecil’ romantis: pesan selamat pagi/selamat malam atau update harian singkat."
+        ],
+        BOUND: [
+          "Tentukan batasan: privasi, cara berkomunikasi, dan hal-hal yang tidak nyaman—dibahas saat tenang.",
+          "Batasan yang sehat itu jelas dan konsisten, bukan ancaman."
+        ]
+      };
+
+      const tips = bank[lowKey] || ["Mulai dari kebiasaan kecil yang konsisten."];
+      const pick = tips[Math.floor(Math.random()*tips.length)];
+      return `Area terlemah kamu: ${catName} (${lowVal}%). ${pick}`;
+    }
+
+    // =========================
+    // Rendering
+    // =========================
+    function setTheme(theme){
+      state.theme = theme;
+      document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+      els.btnTheme.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      save();
+    }
+
+    function setMode(mode){
+      state.mode = mode;
+      els.modeSolo.classList.toggle("active", mode==="solo");
+      els.modeDuo.classList.toggle("active", mode==="duo");
+      els.modeBadge.textContent = mode==="solo" ? "Mode: Profil" : "Mode: Kecocokan";
+      els.duoFields.style.display = mode==="duo" ? "flex" : "none";
+      save();
+    }
+
+    function initOrder(randomize=false){
+      const base = Array.from({length: QUESTIONS_BASE.length}, (_,i)=>i);
+      state.qOrder = randomize ? shuffle(base) : base;
+      // answers keyed by question position, because order can be randomized
+      // we keep state.answersA as {pos: value}
+      save();
+    }
+
+    function answeredCount(){
+      return Object.values(state.answersA).filter(Boolean).length;
+    }
+
+    function updateKPI(){
+      els.kAnswered.textContent = answeredCount();
+      els.kStreak.textContent = state.streak || 0;
+    }
+
+    function updateProgress(){
+      const total = QUESTIONS_BASE.length;
+      const ans = answeredCount();
+      const pct = Math.round((ans/total)*100);
+      els.fill.style.width = pct + "%";
+      els.metaLeft.textContent = `${ans}/${total} terjawab`;
+
+      // category current
+      const qPos = state.idx;
+      const qIdx = state.qOrder[qPos];
+      const q = QUESTIONS_BASE[qIdx];
+      els.metaRight.textContent = state.started ? `Kategori: ${CATS[q.cat].emoji} ${CATS[q.cat].name}` : "Kategori: —";
+
+      els.qTotal.textContent = total;
+      els.qIndex.textContent = clamp(qPos+1, 1, total);
+      updateKPI();
+    }
+
+    function renderQuestion(){
+      const total = QUESTIONS_BASE.length;
+      const pos = clamp(state.idx, 0, total-1);
+      state.idx = pos;
+
+      const qIdx = state.qOrder[pos];
+      const q = QUESTIONS_BASE[qIdx];
+
+      els.qText.textContent = q.text;
+      els.qChip.textContent = `${CATS[q.cat].emoji} ${CATS[q.cat].name}`;
+
+      // options
+      els.opts.innerHTML = "";
+      const current = state.answersA[pos] || null;
+
+      SCALE.forEach(s=>{
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = s.t;
+        if(current === s.v) b.classList.add("selected");
+        b.addEventListener("click", ()=>{
+          // select
+          state.answersA[pos] = s.v;
+          state.streak = (state.streak || 0) + 1;
+          save();
+          renderQuestion(); // re-render selected highlight
+          updateProgress();
+          // auto-next (optional): keep manual but friendly
+          els.navHint.textContent = "Tersimpan. Kamu bisa lanjut.";
+        });
+        els.opts.appendChild(b);
+      });
+
+      // nav states
+      els.btnPrev.disabled = pos === 0;
+      els.btnNext.textContent = pos === total-1 ? "Lihat Hasil" : "Lanjut";
+      updateProgress();
+    }
+
+    function showQuiz(){
+      state.started = true;
+      els.setup.style.display = "none";
+      els.quiz.style.display = "block";
+      els.nav.style.display = "flex";
+      els.result.classList.remove("show");
+      els.stepTitle.textContent = "Pertanyaan";
+      els.stepSub.textContent = "Jawab dengan jujur. Kamu bisa mundur/lanjut kapan saja.";
+      renderQuestion();
+      save();
+    }
+
+    function showSetup(){
+      state.started = false;
+      els.setup.style.display = "block";
+      els.quiz.style.display = "none";
+      els.nav.style.display = "none";
+      els.result.classList.remove("show");
+      els.stepTitle.textContent = "Mulai";
+      els.stepSub.textContent = "Isi identitas singkat, lalu jawab pertanyaan satu per satu.";
+      updateProgress();
+      save();
+    }
+
+    function renderResult(){
+      const catA = computeCatScores(state.answersA, state.qOrder);
+      const scoreA = avgScore(catA);
+
+      if(state.mode === "solo"){
+        const prof = profileLabel(scoreA);
+        els.scoreRing.textContent = scoreA;
+        els.resultTitle.textContent = prof.title;
+        const nm = state.nameA?.trim() ? state.nameA.trim() : "Kamu";
+        els.resultDesc.textContent =
+          `${nm} punya skor kesiapan hubungan ${scoreA}/100. ${prof.tone}`;
+
+        // bars
+        renderBars(catA);
+
+        els.advice.textContent = adviceFromCats(catA);
+      } else {
+        // duo: need B
+        const code = els.codeB.value.trim();
+        let catB = null;
+        if(code){
+          try{
+            const decoded = fromBase64(code);
+            catB = decoded.catScores || null;
+          }catch(e){
+            catB = null;
+          }
+        }
+        if(!catB){
+          els.scoreRing.textContent = "—";
+          els.resultTitle.textContent = "Butuh Kode Orang ke-2";
+          els.resultDesc.textContent =
+            "Minta temanmu menyelesaikan tes lalu kirim ‘Kode Hasil’. Tempel di kolom Kode Orang ke-2, lalu lihat kecocokan.";
+          renderBars(catA);
+          els.advice.textContent = "Sementara ini yang tampil adalah profil kamu. Untuk kecocokan, butuh data orang ke-2.";
+        } else {
+          const comp = compatibility(catA, catB);
+          els.scoreRing.textContent = comp;
+          const aName = state.nameA?.trim() || "Kamu";
+          const bName = state.nameB?.trim() || "Dia";
+          let level = "Cocok";
+          let msg = "Potensi tinggi untuk nyambung, tinggal atur ekspektasi dan pola komunikasi.";
+          if(comp >= 80){ level = "Super Match"; msg = "Kalian cenderung selaras. Fokus: konsistensi dan kualitas waktu bersama."; }
+          else if(comp >= 65){ level = "Cukup Cocok"; msg = "Nyambung di banyak area. Perhatikan area yang paling beda agar tidak jadi pemicu konflik."; }
+          else if(comp >= 50){ level = "Butuh Usaha"; msg = "Masih ada gap kebiasaan. Bisa jalan jika mau kompromi dan jelas soal batasan."; }
+          else { level = "Rawan Bentrok"; msg = "Gap cukup besar. Kalau lanjut, wajib pakai aturan komunikasi dan batasan yang tegas."; }
+
+          els.resultTitle.textContent = `${level}: ${aName} × ${bName}`;
+          els.resultDesc.textContent = `Skor kecocokan ${comp}/100. ${msg}`;
+
+          // bars: show A only (simple). If you want, we can make side-by-side later.
+          renderBars(catA);
+
+          // advice: highlight biggest diff category
+          const diffs = Object.keys(CATS).map(k=>{
+            const av = catA[k]||0, bv = catB[k]||0;
+            return {k, d: Math.abs(av-bv), av, bv};
+          }).filter(x=>x.av>0 && x.bv>0).sort((a,b)=>b.d-a.d);
+          if(diffs.length){
+            const top = diffs[0];
+            els.advice.textContent = `Area paling beda: ${CATS[top.k].name}. Kamu ${top.av}%, dia ${top.bv}%. Saran: sepakati aturan yang spesifik untuk area ini (contoh: cara komunikasi, privasi, atau jadwal quality time).`;
+          } else {
+            els.advice.textContent = "Lengkapi jawaban kamu dan pastikan kode orang ke-2 valid untuk saran yang lebih presisi.";
+          }
+        }
+      }
+
+      els.result.classList.add("show");
+      els.quiz.style.display = "none";
+      els.nav.style.display = "none";
+      els.stepTitle.textContent = "Hasil";
+      els.stepSub.textContent = "Kamu bisa copy ringkasan, simpan riwayat, atau ulang tes.";
+      updateProgress();
+      save();
+    }
+
+    function renderBars(catScores){
+      els.bars.innerHTML = "";
+      Object.keys(CATS).forEach(k=>{
+        const row = document.createElement("div");
+        row.className = "barrow";
+        row.innerHTML = `
+          <div class="lbl">${CATS[k].emoji} ${CATS[k].name}</div>
+          <div class="track"><div class="trkfill" data-k="${k}"></div></div>
+          <div class="pct">${catScores[k] || 0}%</div>
+        `;
+        els.bars.appendChild(row);
+      });
+      // animate fills
+      requestAnimationFrame(()=>{
+        els.bars.querySelectorAll(".trkfill").forEach(el=>{
+          const k = el.getAttribute("data-k");
+          el.style.width = (catScores[k] || 0) + "%";
+        });
+      });
+    }
+
+    // =========================
+    // Export/Import
+    // =========================
+    function buildResultPayload(){
+      const catA = computeCatScores(state.answersA, state.qOrder);
+      const scoreA = avgScore(catA);
+      return {
+        v: 2,
+        ts: Date.now(),
+        name: state.nameA?.trim() || "",
+        goal: state.goalA,
+        score: scoreA,
+        catScores: catA
+      };
+    }
+
+    function buildSummaryText(){
+      const payload = buildResultPayload();
+      const prof = profileLabel(payload.score);
+      const nm = payload.name || "Aku";
+      const cats = payload.catScores;
+      const top3 = Object.keys(CATS)
+        .map(k=>({k, v: cats[k]||0}))
+        .sort((a,b)=>b.v-a.v)
+        .slice(0,3)
+        .map(x=>`${CATS[x.k].emoji} ${CATS[x.k].name}: ${x.v}%`)
+        .join(" | ");
+
+      return `${nm} — SoulMatch Result
+Skor: ${payload.score}/100
+Tipe: ${prof.title}
+Top: ${top3}`;
+    }
+
+    function addToHistory(){
+      const payload = buildResultPayload();
+      const prof = profileLabel(payload.score);
+      const item = {
+        ts: payload.ts,
+        name: payload.name || "Tanpa Nama",
+        score: payload.score,
+        label: prof.title,
+        code: toBase64(payload),
+      };
+      const h = getHistory();
+      h.unshift(item);
+      setHistory(h);
+      renderHistory();
+      toast("Disimpan");
+    }
+
+    function renderHistory(){
+      const h = getHistory();
+      els.historyList.innerHTML = "";
+      if(!h.length){
+        els.historyList.innerHTML = `<div class="item"><div class="b">Belum ada riwayat. Selesaikan tes lalu klik “Simpan ke Riwayat”.</div></div>`;
+        return;
+      }
+      h.forEach((it, idx)=>{
+        const d = new Date(it.ts);
+        const date = d.toLocaleString("id-ID");
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div class="a">
+            <b>${it.name}</b>
+            <span>${it.score}/100 · ${date}</span>
+          </div>
+          <div class="b">${it.label}</div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn" data-act="copy" data-i="${idx}" type="button">Copy Kode</button>
+            <button class="btn" data-act="load" data-i="${idx}" type="button">Muat</button>
+          </div>
+        `;
+        els.historyList.appendChild(div);
+      });
+
+      els.historyList.querySelectorAll("button").forEach(b=>{
+        b.addEventListener("click", ()=>{
+          const act = b.getAttribute("data-act");
+          const i = parseInt(b.getAttribute("data-i"),10);
+          const h = getHistory();
+          const it = h[i];
+          if(!it) return;
+          if(act==="copy"){
+            safeCopy(it.code);
+          } else if(act==="load"){
+            // load as current A profile (import catScores only isn't enough; we keep minimal)
+            try{
+              const decoded = fromBase64(it.code);
+              // Just show as result without rehydrating per-question answers
+              // We can display using catScores directly by temporarily mapping into answersA isn't possible.
+              // So we set mode solo and show result based on imported catScores.
+              setMode("solo");
+              els.codeB.value = "";
+              // Display imported catScores by writing to result directly
+              const score = decoded.score ?? avgScore(decoded.catScores || {});
+              const prof = profileLabel(score);
+              els.scoreRing.textContent = score;
+              els.resultTitle.textContent = prof.title;
+              els.resultDesc.textContent = `${decoded.name || "Kamu"} punya skor kesiapan hubungan ${score}/100. ${prof.tone}`;
+              renderBars(decoded.catScores || {});
+              els.advice.textContent = adviceFromCats(decoded.catScores || {});
+              els.result.classList.add("show");
+              els.quiz.style.display = "none";
+              els.nav.style.display = "none";
+              els.setup.style.display = "none";
+              els.stepTitle.textContent = "Hasil (Riwayat)";
+              els.stepSub.textContent = "Ini hasil dari riwayat. Untuk edit jawaban, ulang tes.";
+              toast("Dimuat");
+            }catch(e){
+              toast("Gagal muat");
+            }
+          }
+        });
+      });
+    }
+
+    // =========================
+    // Events
+    // =========================
+    function bind(){
+      els.btnTheme.addEventListener("click", ()=>{
+        setTheme(state.theme === "dark" ? "light" : "dark");
+      });
+
+      els.btnResetAll.addEventListener("click", ()=>{
+        // reset everything but theme
+        const keepTheme = state.theme;
+        Object.keys(state).forEach(k=>{
+          if(k !== "theme") delete state[k];
+        });
+        // reinit state
+        state.theme = keepTheme;
+        state.mode = "solo";
+        state.started = false;
+        state.qOrder = [];
+        state.idx = 0;
+        state.answersA = {};
+        state.answersB = {};
+        state.streak = 0;
+        state.nameA = "";
+        state.nameB = "";
+        state.goalA = "serius";
+        state.noteA = "";
+        localStorage.removeItem(KEY);
+        els.nameA.value = "";
+        els.nameB.value = "";
+        els.noteA.value = "";
+        els.codeB.value = "";
+        els.goalA.value = "serius";
+        initOrder(false);
+        setMode("solo");
+        showSetup();
+        updateKPI();
+        toast("Reset");
+      });
+
+      els.modeSolo.addEventListener("click", ()=> setMode("solo"));
+      els.modeDuo.addEventListener("click", ()=> setMode("duo"));
+
+      els.nameA.addEventListener("input", ()=>{ state.nameA = els.nameA.value; save(); });
+      els.nameB.addEventListener("input", ()=>{ state.nameB = els.nameB.value; save(); });
+      els.goalA.addEventListener("change", ()=>{ state.goalA = els.goalA.value; save(); });
+      els.noteA.addEventListener("input", ()=>{ state.noteA = els.noteA.value; save(); });
+
+      els.btnRandomize.addEventListener("click", ()=>{
+        initOrder(true);
+        // Reset answers since order changed
+        state.answersA = {};
+        state.idx = 0;
+        state.streak = 0;
+        save();
+        toast("Diacak");
+        updateProgress();
+      });
+
+      els.btnStart.addEventListener("click", ()=>{
+        state.nameA = els.nameA.value;
+        state.nameB = els.nameB.value;
+        state.goalA = els.goalA.value;
+        state.noteA = els.noteA.value;
+        if(!state.qOrder.length) initOrder(false);
+        showQuiz();
+      });
+
+      els.btnPrev.addEventListener("click", ()=>{
+        state.idx = clamp(state.idx - 1, 0, QUESTIONS_BASE.length-1);
+        save();
+        renderQuestion();
+      });
+
+      els.btnSkip.addEventListener("click", ()=>{
+        // do not set answer, just move on
+        state.streak = 0;
+        state.idx = clamp(state.idx + 1, 0, QUESTIONS_BASE.length-1);
+        save();
+        renderQuestion();
+      });
+
+      els.btnNext.addEventListener("click", ()=>{
+        const total = QUESTIONS_BASE.length;
+        if(state.idx === total-1){
+          renderResult();
+        } else {
+          state.idx = clamp(state.idx + 1, 0, total-1);
+          save();
+          renderQuestion();
+        }
+      });
+
+      els.btnCopySummary.addEventListener("click", ()=>{
+        safeCopy(buildSummaryText());
+      });
+
+      els.btnCopyCode.addEventListener("click", ()=>{
+        const payload = buildResultPayload();
+        const code = toBase64(payload);
+        safeCopy(code);
+      });
+
+      els.btnSaveToHistory.addEventListener("click", addToHistory);
+
+      els.btnRestart.addEventListener("click", ()=>{
+        state.started = false;
+        state.idx = 0;
+        state.answersA = {};
+        state.streak = 0;
+        save();
+        showSetup();
+        toast("Siap ulang");
+      });
+
+      els.btnClearHistory.addEventListener("click", ()=>{
+        setHistory([]);
+        renderHistory();
+        toast("Riwayat dihapus");
+      });
+
+      els.btnExportJSON.addEventListener("click", ()=>{
+        const payload = buildResultPayload();
+        const json = JSON.stringify(payload, null, 2);
+        safeCopy(json);
+      });
+
+      els.btnImportCode.addEventListener("click", ()=>{
+        const code = prompt("Tempel Kode Hasil di sini:");
+        if(!code) return;
+        try{
+          const decoded = fromBase64(code.trim());
+          if(decoded?.catScores){
+            setMode("duo");
+            els.codeB.value = code.trim();
+            toast("Kode masuk");
+          } else {
+            toast("Kode tidak valid");
+          }
+        }catch(e){
+          toast("Kode tidak valid");
+        }
+      });
+    }
+
+    function hydrateUIFromState(){
+      setTheme(state.theme || "light");
+      setMode(state.mode || "solo");
+      els.nameA.value = state.nameA || "";
+      els.nameB.value = state.nameB || "";
+      els.goalA.value = state.goalA || "serius";
+      els.noteA.value = state.noteA || "";
+      if(!state.qOrder?.length) initOrder(false);
+
+      if(state.started){
+        // show quiz or result depending progress:
+        els.setup.style.display = "none";
+        els.quiz.style.display = "block";
+        els.nav.style.display = "flex";
+        els.result.classList.remove("show");
+        renderQuestion();
+      } else {
+        showSetup();
+      }
+      renderHistory();
+      updateProgress();
+      updateKPI();
+    }
+
+    // =========================
+    // Boot
+    // =========================
+    load();
+    bind();
+    hydrateUIFromState();
+  </script>
+</body>
+</html>
